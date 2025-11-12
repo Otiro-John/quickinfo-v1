@@ -1,0 +1,336 @@
+<!-- QuickInfo v1 Landing Page
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuickInfo — Academic Document Manager</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+    body {
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    header {
+      background-color: #2563eb;
+      color: white;
+      padding: 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+    nav a {
+      color: white;
+      margin-left: 20px;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    nav a:hover {
+      text-decoration: underline;
+    }
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 80px 20px;
+      background: linear-gradient(180deg, #e0f2fe 0%, #ffffff 100%);
+    }
+    .hero h2 {
+      font-size: 2.5rem;
+      color: #1e3a8a;
+      margin-bottom: 15px;
+    }
+    .hero p {
+      font-size: 1.2rem;
+      max-width: 700px;
+      margin-bottom: 25px;
+      color: #334155;
+    }
+    .hero button {
+      background-color: #2563eb;
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      font-size: 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .hero button:hover {
+      background-color: #1d4ed8;
+    }
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 25px;
+      padding: 60px 40px;
+      background-color: #ffffff;
+    }
+    .feature-card {
+      background-color: #f1f5f9;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      transition: transform 0.2s;
+    }
+    .feature-card:hover {
+      transform: translateY(-5px);
+    }
+    .feature-card h3 {
+      color: #1e3a8a;
+      margin-bottom: 10px;
+    }
+    footer {
+      text-align: center;
+      padding: 30px;
+      background-color: #1e3a8a;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>QuickInfo</h1>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#about">About</a>
+      <a href="#get-started">Get Started</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h2>A Simple, Smart Way to Manage Academic Documents</h2>
+    <p>QuickInfo helps teachers organize course materials, generate QR codes, and let students access documents instantly — no lost links or messy group chats.</p>
+    <button onclick="window.location.href='dashboard.html'">Launch App</button>
+  </section>
+
+  <section id="features" class="features">
+    <div class="feature-card">
+      <h3>📁 Organized by Course</h3>
+      <p>Automatically groups all uploaded files by Course ID, ensuring easy access for both teachers and students.</p>
+    </div>
+    <div class="feature-card">
+      <h3>🔗 QR Code Access</h3>
+      <p>Generates a unique QR code for each course folder so students can scan and instantly access all course materials.</p>
+    </div>
+    <div class="feature-card">
+      <h3>👩‍🏫 Teacher Dashboard</h3>
+      <p>Manage uploads, view recent files, and generate QR codes in a clean, intuitive dashboard built for educators.</p>
+    </div>
+    <div class="feature-card">
+      <h3>🎓 Student Portal</h3>
+      <p>Students can scan a QR code to view course content and even see their personalized profile page.</p>
+    </div>
+  </section>
+
+  <section id="about" class="hero">
+    <h2>Why QuickInfo?</h2>
+    <p>QuickInfo was built to eliminate confusion in academic file sharing. Instead of juggling Drive links and chat messages, every course gets a simple, scannable identity — a QR code that connects students directly to the right materials.</p>
+  </section>
+
+  <footer id="get-started">
+    <p>© 2025 QuickInfo — Designed for smarter academic sharing.</p>
+  </footer>
+</body>
+</html> -->
+
+<!-- QuickInfo Exclusive Landing Page -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuickInfo — Academic Document Manager</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+    body {
+      background: linear-gradient(135deg, #f9fafb 0%, #e0f2fe 100%);
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+    header {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      background-color: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      padding: 20px 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 1000;
+    }
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #1e3a8a;
+      letter-spacing: 0.5px;
+    }
+    nav a {
+      color: #1e3a8a;
+      margin-left: 25px;
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+    nav a:hover {
+      color: #2563eb;
+    }
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: radial-gradient(circle at top right, #bfdbfe 0%, #ffffff 60%);
+      padding: 120px 20px 80px;
+    }
+    .hero h2 {
+      font-size: 3rem;
+      color: #1e3a8a;
+      margin-bottom: 20px;
+      font-weight: 700;
+    }
+    .hero p {
+      font-size: 1.25rem;
+      max-width: 700px;
+      color: #334155;
+      margin-bottom: 30px;
+      line-height: 1.6;
+    }
+    .hero button {
+      background: linear-gradient(90deg, #2563eb, #1e40af);
+      color: white;
+      border: none;
+      padding: 14px 40px;
+      font-size: 1.1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .hero button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+    }
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 30px;
+      padding: 80px 60px;
+      background-color: #f8fafc;
+    }
+    .feature-card {
+      background: white;
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      text-align: center;
+    }
+    .feature-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    }
+    .feature-card h3 {
+      color: #1e40af;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+    .feature-card p {
+      color: #475569;
+      font-size: 1rem;
+    }
+    .about {
+      padding: 100px 60px;
+      background: linear-gradient(180deg, #ffffff 0%, #dbeafe 100%);
+      text-align: center;
+    }
+    .about h2 {
+      font-size: 2.2rem;
+      color: #1e3a8a;
+      margin-bottom: 20px;
+    }
+    .about p {
+      font-size: 1.1rem;
+      max-width: 750px;
+      margin: 0 auto;
+      color: #334155;
+      line-height: 1.7;
+    }
+    footer {
+      text-align: center;
+      padding: 40px;
+      background-color: #1e3a8a;
+      color: white;
+      font-size: 0.95rem;
+    }
+    footer p span {
+      color: #93c5fd;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>QuickInfo</h1>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#about">About</a>
+      <a href="#launch">Get Started</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h2>Smart. Seamless. Academic.</h2>
+    <p><strong>QuickInfo</strong> is your personal academic document manager — empowering teachers to organize and share materials with precision, and students to access everything instantly through exclusive QR-powered folders.</p>
+    <button id="launch" onclick="window.location.href='test.html'">Enter QuickInfo</button>
+  </section>
+
+  <section id="features" class="features">
+    <div class="feature-card">
+      <h3>📚 Course Intelligence</h3>
+      <p>QuickInfo organizes content by Course ID, ensuring every subject has its own digital space for streamlined document management.</p>
+    </div>
+    <div class="feature-card">
+      <h3>🔒 Exclusive Access</h3>
+      <p>Each course folder has its own secure, scannable QR code — granting instant and exclusive access only to authorized students.</p>
+    </div>
+    <div class="feature-card">
+      <h3>🎓 Personalized Profiles</h3>
+      <p>Students view course files and their academic profiles upon scanning. It’s all about connection, organization, and recognition.</p>
+    </div>
+    <div class="feature-card">
+      <h3>⚡ Offline Ready</h3>
+      <p>QuickInfo runs seamlessly using local storage, making it accessible anytime, anywhere — even without internet access.</p>
+    </div>
+  </section>
+
+  <section id="about" class="about">
+    <h2>About QuickInfo</h2>
+    <p>Built for academic excellence, QuickInfo bridges the gap between educators and learners. No more messy WhatsApp groups or lost Drive links. Every course gets a permanent digital identity — simple, elegant, and efficient. QuickInfo brings order, access, and trust to your learning ecosystem.</p>
+  </section>
+
+  <footer>
+    <p>© 2025 <span>QuickInfo</span> — Crafted for Exclusive Academic Excellence.</p>
+  </footer>
+</body>
+</html>

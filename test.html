@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>QuickInfo — Local Prototype</title>
+  <meta name="description" content="QuickInfo v1 — Local prototype for academic document sharing with QR codes" />
+
+  <!-- QRCode.js (CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root{
+      --bg:#f6f8fb; --card:#ffffff; --accent:#1967d2; --muted:#6b7280; --glass: rgba(255,255,255,0.6);
+      --radius:12px; --shadow: 0 6px 18px rgba(17,24,39,0.08);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,var(--bg),#eef3fb);color:#111827}
+    header{display:flex;align-items:center;justify-content:space-between;padding:20px 28px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#1e90ff);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+    .tag{font-size:14px;color:var(--muted)}
+
+    main{max-width:1100px;margin:18px auto;padding:18px}
+    .grid{display:grid;grid-template-columns: 320px 1fr;gap:18px}
+
+    /* Sidebar */
+    .sidebar{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+    .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+    .muted{color:var(--muted);font-size:13px}
+
+    /* Action area */
+    .upload-row{display:flex;gap:10px;align-items:center}
+    input[type=file]{display:none}
+    .btn{background:var(--accent);color:#fff;padding:10px 14px;border-radius:10px;border:none;cursor:pointer}
+    .btn.secondary{background:#eef3fb;color:var(--accent);border:1px solid rgba(25,103,210,0.12)}
+    .btn.ghost{background:transparent;color:var(--accent);border:1px dashed rgba(25,103,210,0.12)}
+
+    /* Course list */
+    .course{border-radius:10px;padding:10px;margin-bottom:10px;border:1px solid #eef2ff}
+    .course h4{margin:0;display:flex;justify-content:space-between;align-items:center}
+    .files{margin-top:10px}
+    .file{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px}
+    .file + .file{margin-top:6px}
+    .meta{font-size:13px;color:var(--muted)}
+
+    /* Recent uploads */
+    .recent-item{display:flex;justify-content:space-between;padding:8px 10px;border-bottom:1px dashed #eef2ff}
+
+    /* Modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.45);display:flex;align-items:center;justify-content:center}
+    .modal{width:720px;max-width:94%;background:var(--card);padding:18px;border-radius:12px}
+    .qrbox{display:flex;gap:18px;align-items:center}
+
+    /* Student view */
+    .student-page{max-width:900px;margin:20px auto;padding:18px}
+
+    /* Login */
+    .login-wrap{display:flex;min-height:70vh;align-items:center;justify-content:center}
+    .login-card{width:420px;padding:28px;border-radius:14px;background:var(--card);box-shadow:var(--shadow)}
+    .input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #e6eefc;margin-top:10px}
+
+    footer{max-width:1100px;margin:18px auto;padding:12px;color:var(--muted);font-size:13px}
+
+    @media(max-width:880px){.grid{grid-template-columns:1fr;}.sidebar{order:2}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">QI</div>
+      <div>
+        <div style="font-weight:700">QuickInfo — Local Prototype</div>
+        <div class="tag">A simple, smart way to manage academic docs & share via QR</div>
+      </div>
+    </div>
+    <div id="header-actions">
+      <!-- dynamic header actions -->
+    </div>
+  </header>
+
+  <main id="app-root">
+    <!-- content injected by JS -->
+  </main>
+
+  <footer>QuickInfo v1 — Local prototype • Files stored in your browser (localStorage). Teacher login required to upload. Student access via QR/hash links.</footer>
+
+  <template id="login-tpl">
+    <div class="login-wrap">
+      <div class="login-card">
+        <h2>Teacher login</h2>
+        <p class="muted">Enter your teacher credentials to manage course materials.</p>
+        <input id="login-user" class="input" placeholder="Username" value="teacher" />
+        <input id="login-pass" type="password" class="input" placeholder="Password (try: teach123)" />
+        <div style="display:flex;gap:8px;margin-top:14px">
+          <button id="login-btn" class="btn">Sign in</button>
+          <button id="demo-btn" class="btn secondary">Use demo data</button>
+        </div>
+        <p style="margin-top:12px;font-size:13px" class="muted">Demo account: <strong>teacher</strong> / <strong>teach123</strong></p>
+      </div>
+    </div>
+  </template>
+
+  <template id="dashboard-tpl">
+    <div class="grid">
+      <aside class="sidebar">
+        <div class="card" style="margin-bottom:12px">
+          <h3 style="margin:0">Upload document</h3>
+          <p class="muted">Assign uploaded files to a Course ID (e.g. CS101, MATH-202)</p>
+          <div style="margin-top:10px">
+            <input id="course-id" class="input" placeholder="Course ID (e.g. CS101)" />
+            <label class="upload-row" style="margin-top:10px">
+              <input id="file-input" type="file" multiple />
+              <button id="choose-btn" class="btn secondary">Choose files</button>
+              <button id="upload-btn" class="btn">Upload</button>
+            </label>
+            <div id="upload-msg" class="muted" style="margin-top:10px">No files selected.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4 style="margin:0">Recent uploads</h4>
+          <div id="recent-list" style="margin-top:10px"></div>
+        </div>
+      </aside>
+
+      <section>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h3 style="margin:0">Courses</h3>
+            <div class="muted">Organized by Course ID</div>
+          </div>
+
+          <div id="courses-list" style="margin-top:12px"></div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3 style="margin:0">QR Tools</h3>
+          <p class="muted" style="margin-top:8px">Generate a QR for a file or an entire course folder. Scanning will open the student view in this app (hash links).</p>
+        </div>
+      </section>
+    </div>
+  </template>
+
+  <template id="modal-tpl">
+    <div class="modal-backdrop" id="modal-root">
+      <div class="modal">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3 id="modal-title">QR Code</h3>
+          <button id="close-modal" class="btn secondary">Close</button>
+        </div>
+        <div class="qrbox" style="margin-top:12px">
+          <div id="qrcode-placeholder" style="width:220px;height:220px;background:#f9fafb;padding:12px;border-radius:10px;display:flex;align-items:center;justify-content:center"></div>
+          <div style="flex:1">
+            <p class="muted" id="qr-desc"></p>
+            <div style="margin-top:12px">
+              <a id="download-qr" class="btn ghost" download="quickinfo-qr.png">Download QR image</a>
+              <a id="open-link" class="btn secondary" style="margin-left:8px">Open link</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template id="student-tpl">
+    <div class="student-page card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <h2 id="student-header">Course / File</h2>
+          <div class="muted" id="student-sub"></div>
+        </div>
+        <div>
+          <a id="back-home" class="btn secondary">Back</a>
+        </div>
+      </div>
+
+      <div id="student-content" style="margin-top:16px"></div>
+    </div>
+  </template>
+
+  <script>
+    (function(){
+      // ----- Storage helpers -----
+      const STORAGE_KEY = 'quickinfo_files_v1';
+      const SESSION_KEY = 'quickinfo_session_v1';
+
+      function readFiles(){
+        try{ return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+        catch(e){ return []; }
+      }
+      function writeFiles(files){ localStorage.setItem(STORAGE_KEY, JSON.stringify(files)); }
+
+      function uid(prefix='id'){ return prefix + '_' + Math.random().toString(36).slice(2,10); }
+
+      // ----- App root -----
+      const root = document.getElementById('app-root');
+      const headerActions = document.getElementById('header-actions');
+
+      // ----- Templates -----
+      const loginTpl = document.getElementById('login-tpl').content;
+      const dashTpl = document.getElementById('dashboard-tpl').content;
+      const modalTpl = document.getElementById('modal-tpl').content;
+      const studentTpl = document.getElementById('student-tpl').content;
+
+      // ----- Basic auth (dummy) -----
+      const CRED = {user:'teacher', pass:'teach123'};
+      function isLogged(){ return sessionStorage.getItem(SESSION_KEY) === 'teacher'; }
+      function requireAuthRender(){ if(isLogged()) renderDashboard(); else renderLogin(); }
+
+      // ----- Routing for student view -----
+      function handleHash(){
+        const hash = location.hash || '';
+        if(hash.startsWith('#file-')){ // #file-<id>
+          const id = hash.replace('#file-',''); renderStudentFile(id); return;
+        }
+        if(hash.startsWith('#course-')){ const c = hash.replace('#course-',''); renderStudentCourse(c); return; }
+        requireAuthRender();
+      }
+
+      window.addEventListener('hashchange', handleHash);
+
+      // ----- Render Login -----
+      function renderLogin(){ root.innerHTML=''; headerActions.innerHTML='';
+        const c = loginTpl.cloneNode(true);
+        root.appendChild(c);
+        document.getElementById('login-btn').addEventListener('click', ()=>{
+          const u = document.getElementById('login-user').value.trim();
+          const p = document.getElementById('login-pass').value;
+          if(u===CRED.user && p===CRED.pass){ sessionStorage.setItem(SESSION_KEY,'teacher'); renderDashboard(); }
+          else alert('Invalid credentials. Try: teacher / teach123');
+        });
+        document.getElementById('demo-btn').addEventListener('click', ()=>{
+          createDemoData(); sessionStorage.setItem(SESSION_KEY,'teacher'); renderDashboard();
+        });
+      }
+
+      // ----- Demo data -----
+      function createDemoData(){
+        const now = Date.now();
+        const samples = [
+          {id:uid('f'), courseId:'CS101', name:'Syllabus - CS101.pdf', type:'application/pdf', uploadedAt:now-2000000, dataURL:'data:application/pdf;base64,JVBERi0xLjQK...'},
+          {id:uid('f'), courseId:'MATH-202', name:'Exam-Revision.docx', type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document', uploadedAt:now-1000000, dataURL:''},
+        ];
+        const current = readFiles();
+        writeFiles(current.concat(samples));
+      }
+
+      // ----- Render Dashboard -----
+      function renderDashboard(){ root.innerHTML=''; headerActions.innerHTML='';
+        const c = dashTpl.cloneNode(true);
+        root.appendChild(c);
+
+        // header actions: logout and quick link for student scan demo
+        headerActions.innerHTML = '';
+        const scanBtn = document.createElement('button'); scanBtn.className='btn ghost'; scanBtn.textContent='Open student view';
+        scanBtn.addEventListener('click', ()=>{ alert('To simulate student access: click a "View" link for a file or folder, or open a hash link.'); });
+        const logout = document.createElement('button'); logout.className='btn'; logout.textContent='Logout';
+        logout.addEventListener('click', ()=>{ sessionStorage.removeItem(SESSION_KEY); renderLogin(); });
+        headerActions.appendChild(scanBtn); headerActions.appendChild(logout);
+
+        // DOM refs
+        const fileInput = document.getElementById('file-input');
+        const chooseBtn = document.getElementById('choose-btn');
+        const uploadBtn = document.getElementById('upload-btn');
+        const uploadMsg = document.getElementById('upload-msg');
+        const courseInput = document.getElementById('course-id');
+
+        chooseBtn.addEventListener('click', ()=> fileInput.click());
+        let selectedFiles = [];
+        fileInput.addEventListener('change', (e)=>{
+          selectedFiles = Array.from(e.target.files);
+          uploadMsg.textContent = selectedFiles.length + ' file(s) selected.';
+        });
+
+        uploadBtn.addEventListener('click', async ()=>{
+          const courseId = (courseInput.value||'').trim();
+          if(!courseId){ alert('Please enter a Course ID.'); return; }
+          if(selectedFiles.length === 0){ alert('Choose one or more files first.'); return; }
+
+          // read files to dataURL (base64) and save metadata
+          const files = readFiles();
+          for(const f of selectedFiles){
+            try{
+              const dataURL = await readFileAsDataURL(f);
+              files.push({id:uid('f'), courseId, name:f.name, type:f.type||'application/octet-stream', dataURL, uploadedAt:Date.now()});
+            }catch(e){ console.error('read error',e); }
+          }
+          writeFiles(files);
+          selectedFiles = [];
+          fileInput.value='';
+          uploadMsg.textContent = 'Uploaded successfully.';
+          renderCourses(); renderRecent();
+        });
+
+        // initial render
+        renderCourses(); renderRecent();
+
+        // attach handlers to course & recent after DOM is created
+        function renderCourses(){
+          const list = document.getElementById('courses-list'); list.innerHTML='';
+          const files = readFiles();
+          const grouped = groupBy(files, f=>f.courseId);
+          const courseIds = Object.keys(grouped).sort();
+          if(courseIds.length===0){ list.innerHTML='<div class="muted">No courses yet. Upload documents to get started.</div>'; return; }
+          courseIds.forEach(cid=>{
+            const div = document.createElement('div'); div.className='course';
+            const header = document.createElement('h4'); header.innerHTML = `<span>${cid}</span><span class="muted">${grouped[cid].length} file(s)</span>`;
+            header.addEventListener('click', ()=>{ body.style.display = body.style.display === 'none' ? 'block' : 'none'; });
+            const body = document.createElement('div'); body.className='files';
+
+            // actions for folder
+            const folderActions = document.createElement('div'); folderActions.style.marginTop='8px';
+            const genFolderBtn = document.createElement('button'); genFolderBtn.className='btn ghost'; genFolderBtn.textContent='Generate Folder QR';
+            genFolderBtn.addEventListener('click', ()=>{ openQRModal({type:'course', courseId:cid}); });
+            const openFolder = document.createElement('a'); openFolder.href = `#course-${encodeURIComponent(cid)}`; openFolder.className='btn secondary'; openFolder.style.marginLeft='8px'; openFolder.textContent='View';
+            folderActions.appendChild(genFolderBtn); folderActions.appendChild(openFolder);
+
+            grouped[cid].sort((a,b)=>b.uploadedAt - a.uploadedAt).forEach(file=>{
+              const row = document.createElement('div'); row.className='file';
+              const left = document.createElement('div');
+              left.innerHTML = `<div style="font-weight:600">${escapeHtml(file.name)}</div><div class='meta'>${new Date(file.uploadedAt).toLocaleString()} • ${file.type || 'file'}</div>`;
+              const right = document.createElement('div');
+              const genBtn = document.createElement('button'); genBtn.className='btn ghost'; genBtn.textContent='Generate QR';
+              genBtn.addEventListener('click', ()=> openQRModal({type:'file', fileId:file.id}));
+              const viewLink = document.createElement('a'); viewLink.href = `#file-${file.id}`; viewLink.className='btn secondary'; viewLink.style.marginLeft='8px'; viewLink.textContent='View';
+              const del = document.createElement('button'); del.className='btn'; del.style.marginLeft='8px'; del.textContent='Delete';
+              del.addEventListener('click', ()=>{ if(confirm('Delete this file?')){ deleteFile(file.id); renderCourses(); renderRecent(); } });
+              right.appendChild(genBtn); right.appendChild(viewLink); right.appendChild(del);
+
+              row.appendChild(left); row.appendChild(right);
+              body.appendChild(row);
+            });
+
+            div.appendChild(header);
+            div.appendChild(folderActions);
+            div.appendChild(body);
+            list.appendChild(div);
+          });
+        }
+
+        function renderRecent(){
+          const recent = document.getElementById('recent-list'); recent.innerHTML='';
+          const files = readFiles().sort((a,b)=>b.uploadedAt - a.uploadedAt).slice(0,6);
+          if(files.length===0){ recent.innerHTML='<div class="muted">No uploads yet</div>'; return; }
+          files.forEach(f=>{
+            const el = document.createElement('div'); el.className='recent-item';
+            el.innerHTML = `<div>${escapeHtml(f.name)} <div class='muted' style='font-size:12px'>${f.courseId}</div></div><div class='muted'>${timeAgo(f.uploadedAt)}</div>`;
+            recent.appendChild(el);
+          });
+        }
+
+        // delete file
+        function deleteFile(id){ const files = readFiles().filter(f=>f.id!==id); writeFiles(files); }
+
+        // QR modal handling
+        function openQRModal(opts){
+          // opts: {type:'file', fileId} or {type:'course', courseId}
+          const modal = modalTpl.cloneNode(true);
+          document.body.appendChild(modal);
+          const mroot = document.getElementById('modal-root');
+          const qPlaceholder = document.getElementById('qrcode-placeholder'); qPlaceholder.innerHTML='';
+          const title = document.getElementById('modal-title'); const desc = document.getElementById('qr-desc');
+          const downloadLink = document.getElementById('download-qr'); const openLink = document.getElementById('open-link');
+
+          let link = location.origin + location.pathname;
+          if(opts.type==='file'){
+            const f = readFiles().find(x=>x.id===opts.fileId);
+            if(!f){ alert('File not found'); mroot.remove(); return; }
+            link += '#file-' + f.id;
+            title.textContent = 'QR for: ' + f.name;
+            desc.textContent = `Scannable QR — opens this file directly in student view.`;
+          } else {
+            link += '#course-' + encodeURIComponent(opts.courseId);
+            title.textContent = 'QR for Course: ' + opts.courseId;
+            desc.textContent = 'Scannable QR — opens the course folder in student view.';
+          }
+
+          // generate QR (uses QRCode.js)
+          const qr = new QRCode(qPlaceholder, {text:link, width:200, height:200, correctLevel: QRCode.CorrectLevel.H});
+
+          // create download link - QRCode.js creates <img> or <canvas>. Wait briefly then capture
+          setTimeout(()=>{
+            const img = qPlaceholder.querySelector('img') || qPlaceholder.querySelector('canvas');
+            if(!img){ downloadLink.style.display='none'; return; }
+            let dataURL;
+            if(img.tagName==='IMG'){
+              dataURL = img.src;
+            } else {
+              dataURL = img.toDataURL('image/png');
+            }
+            downloadLink.href = dataURL;
+            openLink.href = link; openLink.target='_blank';
+          },150);
+
+          document.getElementById('close-modal').addEventListener('click', ()=> mroot.remove());
+        }
+
+      }
+
+      // ----- Student view (no login) -----
+      function renderStudentFile(id){ root.innerHTML=''; headerActions.innerHTML='';
+        const c = studentTpl.cloneNode(true);
+        root.appendChild(c);
+        document.getElementById('back-home').addEventListener('click', ()=>{ location.hash=''; });
+        const f = readFiles().find(x=>x.id===id);
+        if(!f){ document.getElementById('student-content').innerHTML = '<div class="muted">File not found.</div>'; document.getElementById('student-header').textContent='Not found'; return; }
+        document.getElementById('student-header').textContent = f.name;
+        document.getElementById('student-sub').textContent = `Course: ${f.courseId} • Uploaded: ${new Date(f.uploadedAt).toLocaleString()}`;
+
+        const viewArea = document.getElementById('student-content');
+        // if it's an image, show preview; if pdf, try embed; otherwise show download link
+        if(f.type.startsWith('image/')){
+          viewArea.innerHTML = `<img src='${f.dataURL}' style='max-width:100%;border-radius:10px'/> <div style='margin-top:12px'><a download='${f.name}' href='${f.dataURL}' class='btn'>Download</a></div>`;
+        } else if(f.type === 'application/pdf'){
+          viewArea.innerHTML = `<embed src='${f.dataURL}' type='application/pdf' width='100%' height='600px' /> <div style='margin-top:12px'><a download='${f.name}' href='${f.dataURL}' class='btn'>Download PDF</a></div>`;
+        } else {
+          viewArea.innerHTML = `<div class='muted'>Preview not available for this file type. Use the button below to download.</div><div style='margin-top:12px'><a download='${f.name}' href='${f.dataURL}' class='btn'>Download ${f.name}</a></div>`;
+        }
+      }
+
+      function renderStudentCourse(courseId){ root.innerHTML=''; headerActions.innerHTML='';
+        const c = studentTpl.cloneNode(true);
+        root.appendChild(c);
+        document.getElementById('back-home').addEventListener('click', ()=>{ location.hash=''; });
+        document.getElementById('student-header').textContent = 'Course: ' + courseId;
+        document.getElementById('student-sub').textContent = 'Public course folder — list of files';
+
+        const files = readFiles().filter(f=>f.courseId===courseId).sort((a,b)=>b.uploadedAt - a.uploadedAt);
+        const viewArea = document.getElementById('student-content');
+        if(files.length===0){ viewArea.innerHTML = '<div class="muted">No files found for this course.</div>'; return; }
+        const ul = document.createElement('div'); ul.style.display='grid'; ul.style.gap='8px';
+        files.forEach(f=>{
+          const r = document.createElement('div'); r.className='file';
+          const left = document.createElement('div'); left.innerHTML = `<div style='font-weight:600'>${escapeHtml(f.name)}</div><div class='muted'>${new Date(f.uploadedAt).toLocaleString()}</div>`;
+          const right = document.createElement('div');
+          const view = document.createElement('a'); view.href = `#file-${f.id}`; view.className='btn secondary'; view.textContent='Open';
+          const dl = document.createElement('a'); dl.href = f.dataURL; dl.download = f.name; dl.className='btn'; dl.style.marginLeft='8px'; dl.textContent='Download';
+          right.appendChild(view); right.appendChild(dl);
+          r.appendChild(left); r.appendChild(right);
+          ul.appendChild(r);
+        });
+        viewArea.appendChild(ul);
+      }
+
+      // ----- Utilities -----
+      function groupBy(arr, fn){ return arr.reduce((acc,item)=>{ const k = fn(item); (acc[k] = acc[k]||[]).push(item); return acc; }, {}); }
+      function readFileAsDataURL(file){ return new Promise((res,rej)=>{ const r = new FileReader(); r.onload = ()=>res(r.result); r.onerror = rej; r.readAsDataURL(file); }); }
+      function escapeHtml(s){ return (s||'').replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+      function timeAgo(ts){ const s = Math.floor((Date.now()-ts)/1000); if(s<60) return s+'s ago'; if(s<3600) return Math.floor(s/60)+'m ago'; if(s<86400) return Math.floor(s/3600)+'h ago'; return Math.floor(s/86400)+'d ago'; }
+
+      // initial route
+      handleHash();
+
+    })();
+  </script>
+</body>
+</html>
